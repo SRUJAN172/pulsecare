@@ -1,0 +1,10 @@
+// Thompson sampling: Beta posterior per patient, medication and dose slot.
+const STRATEGIES=["on_time_gentle","meal_matched","early_15","on_time_plus_nudge"];
+function gamma(a){if(a<1)return gamma(a+1)*Math.pow(Math.random(),1/a);const d=a-1/3,c=1/Math.sqrt(9*d);for(;;){let x,v;do{const u=Math.random(),v1=Math.random();x=Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v1);v=1+c*x;}while(v<=0);v=v*v*v;const u=Math.random();if(u<1-.0331*x*x*x*x||Math.log(u)<.5*x*x+d*(1-v+Math.log(v)))return d*v;}}
+const beta=(a,b)=>{const x=gamma(Math.max(a,.01)),y=gamma(Math.max(b,.01));return x/(x+y)};
+export function chooseStrategy(stats=[]){return STRATEGIES.map(strategy=>({strategy,score:beta(stats.find(s=>s.strategy===strategy)?.alpha||1,stats.find(s=>s.strategy===strategy)?.beta||1)})).sort((a,b)=>b.score-a.score)[0].strategy;}
+const mins=s=>{const[h,m]=String(s||"00:00").split(":").map(Number);return h*60+(m||0)};
+const clock=n=>String(Math.floor(n/60)%24).padStart(2,"0")+":"+String(n%60).padStart(2,"0");
+export function planReminder({prescribedTime,windowStart="06:00",windowEnd="22:00",timeCritical=false,mealTime,strategy}){const base=mins(prescribedTime);let proposed=base;if(!timeCritical){if(strategy==="meal_matched"&&mealTime)proposed=mins(mealTime);if(strategy==="early_15")proposed=base-15;}const safe=Math.min(Math.max(proposed,mins(windowStart)),mins(windowEnd));return{time:clock(safe),strategy,clamped:safe!==proposed,nudgeMinutes:strategy==="on_time_plus_nudge"?20:0};}
+export function rewardFor(status,respondedAt,scheduledAt){if(["skipped","missed"].includes(status))return 0;if(status!=="taken")return null;return respondedAt&&scheduledAt&&(new Date(respondedAt)-new Date(scheduledAt))/60000<=30?1:.5;}
+export async function updatePosterior(Model,{patient,medication,slot,strategy,reward}){if(reward==null)return;return Model.findOneAndUpdate({patient,medication,slot,strategy},{$setOnInsert:{alpha:1,beta:1},$inc:{alpha:reward,beta:1-reward,pulls:1,rewardTotal:reward}},{upsert:true,new:true,setDefaultsOnInsert:true});}
