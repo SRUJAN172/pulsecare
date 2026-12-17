@@ -23,6 +23,87 @@ React + Vite → Express API (JWT / roles / consent / audit) → reminder schedu
 ## Requirements
 Node.js 20+, npm 10+, MongoDB 7+, Git. Gemini and Twilio are optional.
 
+## Run in GitHub Codespaces (recommended)
+
+1. Open the repository: https://github.com/SRUJAN172/pulsecare
+2. Switch the branch selector to `feat/end-to-end-pulsecare`.
+3. Click **Code → Codespaces → Create codespace on feat/end-to-end-pulsecare**.
+4. Wait for the browser VS Code workspace to finish building. Open **Terminal → New Terminal**.
+
+### A. Start MongoDB
+
+Run MongoDB in a background container inside the Codespace:
+
+```bash
+docker run -d --name pulsecare-mongo -p 27017:27017 -v pulsecare_mongo_data:/data/db mongo:7
+```
+
+If the container already exists, use `docker start pulsecare-mongo`.
+
+### B. Configure and start the backend
+
+Open a second terminal (or use the current one):
+
+```bash
+cd /workspaces/pulsecare/backend
+cp .env.example .env
+```
+
+Edit `backend/.env` and set:
+
+```env
+PORT=5000
+NODE_ENV=development
+MONGODB_URI=mongodb://127.0.0.1:27017/pulsecare
+JWT_SECRET=replace-with-a-long-random-secret
+JWT_EXPIRES_IN=7d
+CLIENT_ORIGIN=*
+DEMO_MODE=true
+```
+
+Leave Gemini and Twilio values empty for the first run. Then:
+
+```bash
+npm install
+npm run seed
+npm run dev
+```
+
+### C. Start the frontend
+
+Open another terminal:
+
+```bash
+cd /workspaces/pulsecare/frontend
+npm install
+npm run dev
+```
+
+The Vite development server proxies `/api` requests to the backend on port 5000, so you do not need to copy the Codespaces API URL into frontend code.
+
+### D. Open forwarded ports
+
+In the **Ports** tab at the bottom of Codespaces:
+
+- Port **5173**: open the forwarded frontend URL in your browser. Set visibility to **Public** only if you deliberately need to share the demo; otherwise keep it **Private**.
+- Port **5000**: health-check only; normally keep it **Private**.
+- Port **27017**: keep it **Private**; do not expose the database publicly.
+
+Check API health using the forwarded port 5000 URL plus `/api/health`. Use the forwarded 5173 URL for the application.
+
+### E. Demo sign-in
+
+Use `patient@pulsecare.demo` with password `PulseCare@123`. The seed script creates the other demo roles too. Follow the end-to-end walkthrough below.
+
+**Codespaces notes:** keep the backend and frontend terminals running. If the Codespace sleeps, restart the MongoDB container and rerun `npm run dev` in both app folders. Your MongoDB volume persists while the Codespace/volume is retained, but do not treat it as a backup. Never commit `.env` or use real patient data.
+
+### Troubleshooting
+
+- MongoDB connection refused: run `docker ps`; if missing, `docker start pulsecare-mongo`.
+- Port 5173 not opening: check the frontend terminal for Vite errors and confirm port 5173 is forwarded.
+- API errors: check backend terminal, confirm MongoDB is running, and test the forwarded 5000 `/api/health` endpoint.
+- Login fails: rerun `npm run seed` from the backend folder.
+
 ## Setup — Windows PowerShell
 ```powershell
 git clone https://github.com/SRUJAN172/pulsecare.git
