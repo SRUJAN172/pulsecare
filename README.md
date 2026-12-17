@@ -141,6 +141,6 @@ ABHA/ABDM consent-manager integration for prescription pull · pharmacy refill i
 
 ## Tests
 
-Run `npm test` from the repository root. The server suite covers adaptive strategy rewards, safety-window clamping, weak-slot detection, prescription parsing, and Twilio webhook signature validation. The same command builds the client. GitHub Actions runs these checks for pushes and pull requests to `main`.
+Run `npm test` from the repository root. The server suite covers adaptive rewards and safety limits, weak-slot detection, prescription parsing, one-digit and multilingual replies, privacy redaction, and Twilio webhook signature validation. The same command builds the client. GitHub Actions runs these checks for pushes and pull requests to `main`.
 
 Tesseract processes prescription images locally. The first OCR request downloads the English language model from the Tesseract.js data CDN and caches it in the server's temporary directory, so the first use needs network access.
