@@ -12,12 +12,20 @@ export async function connectDB() {
     uri = memoryServer.getUri('pulsecare');
   }
   mongoose.set('strictQuery', true);
-  await mongoose.connect(uri, { serverSelectionTimeoutMS: 6000 });
-  console.log(`[db] Connected ${env.useMemoryDb ? '(in-memory)' : uri}`);
+  mongoose.set('bufferCommands', false);
+  await mongoose.connect(uri, {
+    serverSelectionTimeoutMS: env.mongo.serverSelectionTimeoutMS,
+    maxPoolSize: env.mongo.maxPoolSize,
+    minPoolSize: env.mongo.minPoolSize,
+  });
+  console.log(`[db] Connected ${env.useMemoryDb ? '(in-memory)' : 'MongoDB'}`);
   return { inMemory: env.useMemoryDb };
 }
 
 export async function disconnectDB() {
   await mongoose.disconnect();
-  if (memoryServer) await memoryServer.stop();
+  if (memoryServer) {
+    await memoryServer.stop();
+    memoryServer = null;
+  }
 }

@@ -144,3 +144,8 @@ ABHA/ABDM consent-manager integration for prescription pull · pharmacy refill i
 Run `npm test` from the repository root. The server suite covers adaptive rewards and safety limits, weak-slot detection, prescription parsing, one-digit and multilingual replies, privacy redaction, and Twilio webhook signature validation. The same command builds the client. GitHub Actions runs these checks for pushes and pull requests to `main`.
 
 Tesseract processes prescription images locally. The first OCR request downloads the English language model from the Tesseract.js data CDN and caches it in the server's temporary directory, so the first use needs network access.
+
+
+## Production architecture notes
+
+The application stays a modular monolith while usage is small. Production startup requires an explicit MongoDB URI and a strong JWT secret; demo seeding and demo routes are disabled. Cron work uses a renewable MongoDB lease so multiple API replicas coordinate. Health and readiness probes are available at /api/health and /api/readyz. See docs/architecture.md for consistency rules, scaling limits, and the next infrastructure steps.
