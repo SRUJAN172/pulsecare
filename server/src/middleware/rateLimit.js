@@ -22,7 +22,7 @@ export function rateLimit({ scope, limit, windowMs, bucketModel = RateLimitBucke
       const bucket = await bucketModel.findOneAndUpdate(
         { _id: key },
         { $inc: { count: 1 }, $setOnInsert: { expiresAt: new Date(resetAt) } },
-        { upsert: true, new: true, setDefaultsOnInsert: true }
+        { upsert: true, new: true }
       ).lean();
       const remaining = Math.max(0, limit - bucket.count);
       res.setHeader('RateLimit-Limit', String(limit));

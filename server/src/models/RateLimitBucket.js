@@ -4,7 +4,7 @@ import mongoose from 'mongoose';
 const rateLimitBucketSchema = new mongoose.Schema(
   {
     _id: { type: String, required: true },
-    count: { type: Number, default: 0 },
+    count: { type: Number, required: true },
     expiresAt: { type: Date, required: true },
   },
   { versionKey: false }
