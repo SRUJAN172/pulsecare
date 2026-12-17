@@ -1,0 +1,4 @@
+import twilio from "twilio";
+const templates={en:(m,t)=>`Hello [PATIENT], it is time for ${m} at ${t}. Reply 1 taken, 2 skip, or 3 later.`,hi:(m,t)=>`नमस्ते [PATIENT], ${t} पर ${m} लेने का समय है। लेने पर 1, छोड़ने पर 2, बाद में 3 भेजें।`,te:(m,t)=>`నమస్కారం [PATIENT], ${t} కు ${m} మందు సమయం. తీసుకుంటే 1, వదిలేస్తే 2, తర్వాత 3 పంపండి.`};
+export const reminderText=({medicine,time,language="en"})=>(templates[language]||templates.en)(medicine,time);
+export async function sendMessage({to,body,channel="in_app"}){const{TWILIO_ACCOUNT_SID:sid,TWILIO_AUTH_TOKEN:token}=process.env;if(channel==="in_app"||!sid||!token||!to)return{status:"simulated"};const from=channel==="whatsapp"?process.env.TWILIO_WHATSAPP_FROM:process.env.TWILIO_SMS_FROM;if(!from)return{status:"simulated"};const c=twilio(sid,token),dest=channel==="whatsapp"&&!to.startsWith("whatsapp:")?"whatsapp:"+to:to;const m=await c.messages.create({to:dest,from,body});return{status:"sent",providerId:m.sid};}
