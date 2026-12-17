@@ -4,7 +4,7 @@ import { SchedulerLease } from '../models/index.js';
 const LEASE_ID = 'pulsecare-scheduler';
 
 /** Atomic MongoDB lease keeps multiple API replicas from running the same cron cycle. */
-export async function withSchedulerLease(task, { leaseMs = 90000, renewEveryMs = 30000 } = {}) {
+export async function withSchedulerLease(task, { leaseMs = 90000, renewEveryMs = 30000, leaseModel = SchedulerLease } = {}) {
   if (!Number.isFinite(leaseMs) || leaseMs < 3000 || !Number.isFinite(renewEveryMs) ||
       renewEveryMs < 1000 || renewEveryMs >= leaseMs) {
     throw new Error('Invalid scheduler lease timing.');
@@ -13,7 +13,7 @@ export async function withSchedulerLease(task, { leaseMs = 90000, renewEveryMs =
   const owner = randomUUID();
   let lease;
   try {
-    lease = await SchedulerLease.findOneAndUpdate(
+    lease = await leaseModel.findOneAndUpdate(
       { _id: LEASE_ID, expiresAt: { $lte: new Date() } },
       { $set: { owner, expiresAt: new Date(Date.now() + leaseMs) } },
       { upsert: true, new: true, setDefaultsOnInsert: true }
@@ -27,7 +27,7 @@ export async function withSchedulerLease(task, { leaseMs = 90000, renewEveryMs =
   let leaseLost = false;
   const renew = setInterval(async () => {
     try {
-      const result = await SchedulerLease.updateOne(
+      const result = await leaseModel.updateOne(
         { _id: LEASE_ID, owner },
         { $set: { expiresAt: new Date(Date.now() + leaseMs) } }
       );
@@ -44,6 +44,6 @@ export async function withSchedulerLease(task, { leaseMs = 90000, renewEveryMs =
     return { acquired: true, leaseLost };
   } finally {
     clearInterval(renew);
-    await SchedulerLease.deleteOne({ _id: LEASE_ID, owner });
+    await leaseModel.deleteOne({ _id: LEASE_ID, owner });
   }
 }
