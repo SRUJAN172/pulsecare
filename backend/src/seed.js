@@ -1,0 +1,10 @@
+import "dotenv/config";import mongoose from "mongoose";import bcrypt from "bcryptjs";import{User,PatientProfile,Medication,Consent,EscalationPolicy,Department}from"./models.js";
+await mongoose.connect(process.env.MONGODB_URI||"mongodb://127.0.0.1:27017/pulsecare");const passwordHash=await bcrypt.hash("PulseCare@123",12);
+const rows=[["Demo Patient","patient@pulsecare.demo","patient","+919876543210","en"],["Demo Caregiver","caregiver@pulsecare.demo","caregiver","+919876543211","en"],["Demo Doctor","doctor@pulsecare.demo","doctor","+919876543212","en"],["Hospital Admin","admin@pulsecare.demo","admin","","en"]],users={};
+for(const[n,email,role,phone,language]of rows)users[role]=await User.findOneAndUpdate({email},{$set:{name:n,email,role,phone,language,passwordHash,active:true}},{upsert:true,new:true});
+await PatientProfile.findOneAndUpdate({user:users.patient._id},{$set:{doctor:users.doctor._id,caregiver:users.caregiver._id,riskScore:35}},{upsert:true});
+await Consent.findOneAndUpdate({patient:users.patient._id},{$set:{caregiver:users.caregiver._id,shareAdherence:true,shareAlerts:true,shareWithDoctor:true,aiProcessing:true}},{upsert:true});
+await EscalationPolicy.findOneAndUpdate({patient:users.patient._id},{$setOnInsert:{patient:users.patient._id}},{upsert:true});
+await Medication.findOneAndUpdate({patient:users.patient._id,name:"Metformin"},{$set:{dosage:"500 mg",times:["09:00","14:00","21:00"],windowStart:"06:00",windowEnd:"22:00",instructions:"Take after food",active:true}},{upsert:true});
+await Department.findOneAndUpdate({name:"General Medicine"},{$setOnInsert:{hospital:"PulseCare Demo Hospital"}},{upsert:true});
+console.log("Seed complete. All demo passwords: PulseCare@123");await mongoose.disconnect();
