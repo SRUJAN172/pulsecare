@@ -1,0 +1,37 @@
+@import 'tailwindcss';
+
+/*
+  PulseCare "ward green" system
+  - Cool mint canvas instead of hospital blue; deep evergreen ink for text.
+  - Brand teal-green for actions; indigo marks the caregiver's world.
+  - Red is reserved for critical clinical states only, and every status also carries an icon or word.
+*/
+@theme {
+  --font-sans: 'Manrope Variable', 'Noto Sans Telugu', 'Noto Sans Devanagari', system-ui, sans-serif;
+  --color-canvas: #f2f6f4;
+  --color-surface: #ffffff;
+  --color-ink: #12332e;
+  --color-muted: #5b726c;
+  --color-line: #d4e2dc;
+  --color-mint: #e3f1ec;
+  --color-brand: #0e7c6b;
+  --color-brand-deep: #0a5a4e;
+  --color-indigo: #3d5a99;
+  --color-indigo-soft: #e8edf7;
+  --color-amber: #a8630a;
+  --color-amber-soft: #fbf1e1;
+  --color-critical: #b42318;
+  --color-critical-soft: #fdecea;
+}
+
+html { background: var(--color-canvas); color: var(--color-ink); }
+body { font-family: var(--font-sans); font-feature-settings: 'tnum' 1; -webkit-font-smoothing: antialiased; }
+:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; border-radius: 6px; }
+input, select, textarea { font: inherit; }
+.field { width: 100%; border: 1px solid var(--color-line); background: #fff; border-radius: 10px; padding: 0.55rem 0.75rem; }
+.field:focus { outline: none; border-color: var(--color-brand); box-shadow: 0 0 0 3px #0e7c6b22; }
+.label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--color-muted); margin-bottom: 0.3rem; }
+.whitespace-pre-line { white-space: pre-line; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise 0.35s ease-out both; }
