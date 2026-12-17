@@ -15,10 +15,12 @@ import { computeSendTime, armById } from '../services/adaptive/bandit.js';
 import { dateStr, daysAgo } from '../utils/time.js';
 import { appointmentAdherence, freeSlots, PREP_PRESETS } from '../services/appointmentService.js';
 import { normalizePhone } from '../utils/phone.js';
+import { rateLimit } from '../middleware/rateLimit.js';
 
 const r = Router();
 r.use(requireAuth, requireRole('patient'));
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 8 * 1024 * 1024 } });
+const prescriptionScanLimit = rateLimit({ scope: 'prescription-scan', limit: 5, windowMs: 60000 });
 
 const me = (req) => req.user._id;
 
@@ -110,7 +112,7 @@ r.put('/settings', asyncH(async (req, res) => {
 }));
 
 /* -------- Prescription upload: local OCR (default, private) or vision AI (opt-in) -------- */
-r.post('/prescriptions/scan', upload.single('image'), asyncH(async (req, res) => {
+r.post('/prescriptions/scan', prescriptionScanLimit, upload.single('image'), asyncH(async (req, res) => {
   if (!req.file || !/^image\//.test(req.file.mimetype)) throw new HttpError(400, 'Upload a photo (JPG or PNG) of the prescription or pharmacy bill.');
   const mode = req.body.mode === 'vision' ? 'vision' : 'local';
   const profile = await PatientProfile.findOne({ userId: me(req) }).populate('doctorId', 'name').lean();

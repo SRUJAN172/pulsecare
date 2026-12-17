@@ -4,6 +4,7 @@ import { validateRuntimeConfig } from './env.js';
 
 const base = {
   port: 5000,
+  trustProxyHops: 0,
   jwtSecret: 'a'.repeat(40),
   mongo: { maxPoolSize: 20, minPoolSize: 1 },
   demoMode: false,

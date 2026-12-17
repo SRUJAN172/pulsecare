@@ -148,4 +148,4 @@ Tesseract processes prescription images locally. The first OCR request downloads
 
 ## Production architecture notes
 
-The application stays a modular monolith while usage is small. Production startup requires an explicit MongoDB URI and a strong JWT secret; demo seeding and demo routes are disabled. Cron work uses a renewable MongoDB lease so multiple API replicas coordinate. Health and readiness probes are available at /api/health and /api/readyz. See docs/architecture.md for consistency rules, scaling limits, and the next infrastructure steps.
+The application stays a modular monolith while usage is small. Production startup requires an explicit MongoDB URI and a strong JWT secret; demo seeding and demo routes are disabled. MongoDB-backed rate limits protect login, registration, and prescription scans across replicas. Cron work uses a renewable MongoDB lease so multiple API replicas coordinate. Health and readiness probes are available at /api/health and /api/readyz. See docs/architecture.md for consistency rules, scaling limits, and the next infrastructure steps.

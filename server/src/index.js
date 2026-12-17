@@ -28,6 +28,7 @@ import demoRoutes from './routes/demo.js';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
 app.disable('x-powered-by');
+if (env.trustProxyHops > 0) app.set('trust proxy', env.trustProxyHops);
 
 const allowedOrigins = [env.clientUrl];
 if (!env.production) allowedOrigins.push('http://localhost:5173', 'http://127.0.0.1:5173');

@@ -17,6 +17,9 @@ export function validateRuntimeConfig(config, { isProduction = false, hasExplici
       config.mongo.minPoolSize > config.mongo.maxPoolSize) {
     throw new Error('MongoDB pool sizes are invalid.');
   }
+  if (!Number.isInteger(config.trustProxyHops) || config.trustProxyHops < 0) {
+    throw new Error('TRUST_PROXY_HOPS must be a non-negative integer.');
+  }
   if (isProduction) {
     if (config.jwtSecret.length < 32) throw new Error('Production requires a JWT_SECRET with at least 32 characters.');
     if (config.demoMode) throw new Error('DEMO_MODE must be false in production.');
@@ -31,6 +34,7 @@ const runtimeConfig = {
   production,
   port: Number(process.env.PORT || 5000),
   clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
+  trustProxyHops: Number(process.env.TRUST_PROXY_HOPS || 0),
   jwtSecret: process.env.JWT_SECRET || (production ? '' : 'pulsecare_dev_secret'),
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
   mongoUri: process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/pulsecare',

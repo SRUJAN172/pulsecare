@@ -13,6 +13,7 @@ This keeps the prototype deployable as a single service while preserving clear b
 - Patient and caregiver access is role checked; patient-owned records are queried using the authenticated user ID.
 - AI calls go through the privacy gateway and audit log. Local OCR keeps prescription images on the server; the English OCR model is fetched and cached on first use.
 - External webhooks must be authenticated with provider signatures.
+- Login, registration, and prescription scans use shared fixed-window limits in MongoDB; only hashed client keys are retained until the window expires.
 - Background schedule work is protected by an atomic MongoDB lease so multiple API replicas do not all run the same cron cycle.
 
 ## Scheduling and consistency
@@ -31,8 +32,7 @@ MongoDB remains the source of truth for reminders and adherence. Writes that aff
 
 ## Scaling path
 
-1. Add shared rate limits for login and upload routes using a shared store.
-2. Move reminder and notification delivery to a transactional outbox plus a durable queue, with retry and dead-letter policies.
-3. Add database migrations and explicit index deployment before turning off automatic index creation in production.
-4. Add metrics and tracing for API latency, queue lag, Twilio failures, OCR latency, and AI fallback rates.
-5. Introduce read replicas or service boundaries only after query and traffic measurements identify the bottleneck.
+1. Move reminder and notification delivery to a transactional outbox plus a durable queue, with retry and dead-letter policies.
+2. Add database migrations and explicit index deployment before turning off automatic index creation in production.
+3. Add metrics and tracing for API latency, queue lag, Twilio failures, OCR latency, and AI fallback rates.
+4. Introduce read replicas or service boundaries only after query and traffic measurements identify the bottleneck.

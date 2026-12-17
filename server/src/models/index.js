@@ -17,3 +17,4 @@ export { default as Appointment } from './Appointment.js';
 export { default as HealthcareTask } from './HealthcareTask.js';
 export { default as VitalLog } from './VitalLog.js';
 export { default as SchedulerLease } from './SchedulerLease.js';
+export { default as RateLimitBucket } from './RateLimitBucket.js';
